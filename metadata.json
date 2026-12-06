@@ -1,0 +1,6 @@
+{
+  "name": "KimiaLab 3D",
+  "description": "Media pembelajaran kimia interaktif dengan tabel periodik 118 unsur, visualisasi orbit elektron 3D, simulasi reaksi atom 3D, dan laboratorium kimia virtual.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

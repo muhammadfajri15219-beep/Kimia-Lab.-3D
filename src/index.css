@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, code, pre {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile 3D Real-Life Typography & Interactive Surfaces */
+.text-3d-hero {
+  text-shadow:
+    0 2px 0 rgba(15, 23, 42, 0.85),
+    0 4px 0 rgba(2, 132, 199, 0.35),
+    0 10px 24px rgba(2, 6, 23, 0.72);
+}
+
+.text-3d-subtle {
+  text-shadow:
+    0 1px 0 rgba(2, 6, 23, 0.8),
+    0 3px 8px rgba(2, 6, 23, 0.45);
+}
+
+.text-3d-light {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(15, 23, 42, 0.12);
+}
+
+.btn-3d {
+  border-bottom-width: 3px;
+  box-shadow: 0 3px 10px rgba(2, 6, 23, 0.25);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.btn-3d:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(2, 6, 23, 0.28);
+}
+
+.btn-3d:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 4px rgba(2, 6, 23, 0.2);
+}
+
+.tile-3d {
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.32);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.tile-3d:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(2, 6, 23, 0.45);
+}
+
+.tile-3d:active {
+  transform: translateY(0px);
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tab-fade {
+  animation: tabFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tab-fade {
+    animation: none;
+  }
+  .tile-3d:hover,
+  .btn-3d:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Custom subtle scrollbars for periodic table & panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}
