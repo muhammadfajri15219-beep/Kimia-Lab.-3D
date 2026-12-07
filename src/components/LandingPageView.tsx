@@ -32,23 +32,101 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
 
   return (
     <section className="relative h-full w-full overflow-hidden bg-slate-950 text-white">
-      {/* Full-Screen AI-Generated Anime/Cartoon Background: Siswa SMA Praktikum Kimia */}
+      {/* Full-Screen Animated Anime Background: Siswa SMA Berjalan & Bereksperimen Kimia */}
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950"
         aria-hidden="true"
       >
         {!bgError && (
           <img
             src={ANIME_STUDENTS_LAB_BG_SRC}
-            alt="Ilustrasi anime siswa SMA Indonesia sedang melakukan praktikum kimia di laboratorium sekolah"
+            alt="Ilustrasi anime siswa SMA Indonesia sedang berjalan dan melakukan praktikum kimia di laboratorium sekolah"
             referrerPolicy="no-referrer"
             onError={() => setBgError(true)}
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-center animate-anime-walk"
           />
         )}
-        {/* Measured scrim: preserves bright anime lab details while ensuring high text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/38 to-slate-950/28" />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/82 via-slate-950/28 to-transparent" />
+
+        {/* Animated Chemistry Experiment Layer: Rising Flask Bubbles, Vapor Wisps & Ambient Reaction Glow */}
+        <div className="absolute inset-0 overflow-hidden">
+          {[
+            { left: '54%', bottom: '28%', size: 10, dur: '4.6s', delay: '0s', color: 'rgba(56, 189, 248, 0.65)' },
+            { left: '59%', bottom: '25%', size: 7, dur: '5.2s', delay: '1.1s', color: 'rgba(52, 211, 153, 0.65)' },
+            { left: '66%', bottom: '30%', size: 12, dur: '6.1s', delay: '0.5s', color: 'rgba(167, 243, 208, 0.55)' },
+            { left: '72%', bottom: '27%', size: 8, dur: '4.8s', delay: '2.2s', color: 'rgba(56, 189, 248, 0.6)' },
+            { left: '78%', bottom: '31%', size: 11, dur: '5.8s', delay: '1.7s', color: 'rgba(251, 191, 36, 0.55)' },
+            { left: '84%', bottom: '26%', size: 9, dur: '5.0s', delay: '3.0s', color: 'rgba(52, 211, 153, 0.6)' },
+          ].map((b, idx) => (
+            <span
+              key={idx}
+              className="animate-lab-bubble absolute rounded-full border border-white/60"
+              style={
+                {
+                  left: b.left,
+                  bottom: b.bottom,
+                  width: `${b.size}px`,
+                  height: `${b.size}px`,
+                  background: `radial-gradient(circle at 30% 30%, #ffffff, ${b.color})`,
+                  animationDelay: b.delay,
+                  '--dur': b.dur,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+
+          {[
+            { left: '56%', bottom: '34%', size: 92, dur: '6.8s', delay: '0.3s' },
+            { left: '69%', bottom: '32%', size: 115, dur: '7.6s', delay: '2.1s' },
+            { left: '80%', bottom: '35%', size: 84, dur: '6.4s', delay: '3.4s' },
+          ].map((v, idx) => (
+            <span
+              key={idx}
+              className="animate-lab-vapor absolute rounded-full"
+              style={
+                {
+                  left: v.left,
+                  bottom: v.bottom,
+                  width: `${v.size}px`,
+                  height: `${v.size}px`,
+                  background:
+                    'radial-gradient(circle, rgba(186,230,253,0.34) 0%, rgba(56,189,248,0.12) 45%, transparent 72%)',
+                  animationDelay: v.delay,
+                  '--dur': v.dur,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+
+          {/* Floating Molecular Wireframe Graphic in Upper-Right Lab Airspace */}
+          <svg
+            viewBox="0 0 180 180"
+            className="animate-lab-orbital hidden md:block absolute top-10 right-12 w-36 h-36 opacity-35 text-sky-200"
+            fill="none"
+          >
+            <polygon
+              points="90,26 142,56 142,116 90,146 38,116 38,56"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <ellipse
+              cx="90"
+              cy="86"
+              rx="66"
+              ry="24"
+              transform="rotate(-26 90 86)"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeDasharray="4 4"
+            />
+            <circle cx="90" cy="26" r="4.5" fill="#38bdf8" />
+            <circle cx="142" cy="56" r="4" fill="#34d399" />
+            <circle cx="38" cy="116" r="4" fill="#fbbf24" />
+          </svg>
+        </div>
+
+        {/* Measured scrim: preserves bright animated anime lab details while ensuring high text contrast */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/36 to-slate-950/24" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/82 via-slate-950/26 to-transparent" />
       </div>
 
       {/* Foreground Content: 4D Title + Autoplay Mute Button + Main App Menu */}

@@ -202,6 +202,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: false,
     objective: 'Mengamati reaktivitas Golongan IA melepas gas H₂, kenaikan suhu, dan sifat basa NaOH.',
+    procedureSteps: [
+      'Isi gelas kimia 250 mL dengan akuades (H₂O) setengah bagian.',
+      'Tambahkan 2–3 tetes indikator Fenolftalein (PP) sebagai penguji sifat basa.',
+      'Masukkan potongan kecil logam Natrium (Na) secara hati-hati ke dalam air.',
+      'Amati gelembung gas H₂, lonjakan suhu pada termometer, serta perubahan warna larutan.',
+    ],
+    safetyRule: 'Gunakan pinset dan kacamata pelindung; logam Na bereaksi sangat eksotermik dengan air.',
+    observationTarget: 'Larutan berubah merah muda/magenta (pH > 12), suhu naik drastis, dan terbentuk gas H₂.',
   },
   {
     id: 'hujan-emas',
@@ -214,6 +222,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Mengamati pembentukan endapan kristal kuning cerah PbI₂ dari dua larutan bening.',
+    procedureSteps: [
+      'Tuangkan larutan Kalium Iodida (KI) bening ke dalam gelas kimia.',
+      'Tambahkan larutan Timbal(II) Nitrat Pb(NO₃)₂ perlahan ke dalam gelas kimia.',
+      'Nyalakan pengaduk magnetik untuk meratakan pengendapan kristal kuning PbI₂.',
+      'Opsional: nyalakan Bunsen lalu dinginkan kembali untuk melihat efek rekristalisasi hujan emas.',
+    ],
+    safetyRule: 'Senyawa timbal bersifat toksik; hindari kontak kulit dan jangan membuang limbah ke saluran air biasa.',
+    observationTarget: 'Terbentuk endapan kuning emas pekat Timbal(II) Iodida (PbI₂) di dasar gelas.',
   },
   {
     id: 'titrasi-asam-basa',
@@ -226,6 +242,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Mengamati titik ekivalen netralisasi saat basa NaOH dititrasi dengan HCl dari buret.',
+    procedureSteps: [
+      'Pastikan labu Erlenmeyer berisi analit NaOH 1,0 M dan 3 tetes indikator Fenolftalein (warna magenta).',
+      'Nyalakan pengaduk magnetik agar larutan di labu Erlenmeyer terhomogenkan terus-menerus.',
+      'Buka kran buret (klik kran atau tombol Teteskan Buret +5 mL) untuk meneteskan titran HCl.',
+      'Hentikan penetesan tepat saat warna magenta memudar menjadi jernih dan catat volume pada LCD buret (25,0 mL).',
+    ],
+    safetyRule: 'Periksa kran buret agar tidak bocor dan baca skala meniskus bawah sejajar mata.',
+    observationTarget: 'Titik akhir tercapai pada 25,0 mL HCl: larutan tepat bening dan meter pH menunjukkan 7,0.',
   },
   {
     id: 'uji-indikator-btb',
@@ -238,6 +262,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Mengamati perubahan warna indikator BTB (kuning asam, hijau netral, biru basa).',
+    procedureSteps: [
+      'Masukkan asam asetat (CH₃COOH) dan indikator Bromtimol Biru (BTB) ke gelas kimia.',
+      'Catat warna awal larutan asam (kuning) beserta pembacaan pH pada meter digital.',
+      'Tambahkan basa NaOH bertahap sambil mengaktifkan pengaduk magnetik.',
+      'Bandingkan warna BTB dari kuning (asam) menjadi biru (basa) serta catat perubahan pH.',
+    ],
+    safetyRule: 'Gunakan pipet tetes terpisah untuk asam dan basa agar larutan stok tidak terkontaminasi.',
+    observationTarget: 'BTB berwarna kuning pada pH < 6,0, hijau saat netral (~7,0), dan biru pada pH > 7,6.',
   },
   {
     id: 'laju-reaksi-mg-hcl',
@@ -250,6 +282,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: true,
     recommendedStir: true,
     objective: 'Mengamati pengaruh suhu pemanas Bunsen terhadap laju pembentukan gelembung gas H₂.',
+    procedureSteps: [
+      'Tuangkan larutan HCl 1,0 M ke dalam gelas kimia sebagai pelarut asam kuat.',
+      'Masukkan pita logam Magnesium (Mg) dan amati laju gelembung gas H₂ pada suhu ruang.',
+      'Nyalakan pembakar Bunsen untuk menaikkan suhu reaksi.',
+      'Bandingkan kecepatan gelembung gas H₂ saat dipanaskan atau bila menggunakan asam lemah CH₃COOH.',
+    ],
+    safetyRule: 'Gas H₂ mudah terbakar; pada praktikum sekolah nyata jauhkan nyala api dari mulut gelas.',
+    observationTarget: 'Pemanasan dan asam kuat HCl mempercepat laju tumbukan efektif & pelepasan gas H₂.',
   },
   {
     id: 'termokimia-nh4cl',
@@ -262,6 +302,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Membuktikan penurunan suhu endotermik (ΔH > 0) menggunakan kalorimeter dan termometer.',
+    procedureSteps: [
+      'Isi bejana kalorimeter terisolasi dengan akuades (H₂O) dan catat suhu awal (25 °C).',
+      'Tambahkan padatan Amonium Klorida (NH₄Cl) ke dalam kalorimeter.',
+      'Aktifkan batang pengaduk kalorimeter hingga seluruh kristal NH₄Cl larut sempurna.',
+      'Catat suhu terendah pada termometer digital (ΔT < 0) dan cek pH asam dengan BTB.',
+    ],
+    safetyRule: 'Pastikan tutup isolator kalorimeter terpasang rapat agar kalor lingkungan tidak memengaruhi ΔT.',
+    observationTarget: 'Suhu larutan turun drastis (~ -11 °C) membuktikan reaksi endotermik dan hidrolisis asam.',
   },
   {
     id: 'soda-cuka',
@@ -274,6 +322,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Mengamati reaksi asam–karbonat yang menyerap kalor dan melepas gas CO₂ deras.',
+    procedureSteps: [
+      'Tuangkan asam asetat (CH₃COOH) secukupnya ke dalam gelas kimia.',
+      'Catat suhu awal larutan pada layar termometer digital.',
+      'Tambahkan serbuk Natrium Bikarbonat (NaHCO₃ / soda kue) dan aduk perlahan.',
+      'Amati buih gas CO₂ yang naik deras serta penurunan suhu larutan (~ -5 °C).',
+    ],
+    safetyRule: 'Gunakan gelas kimia berukuran cukup besar agar buih gas CO₂ tidak meluap ke meja.',
+    observationTarget: 'Terjadi efervesensi deras gas CO₂ dan penurunan suhu endotermik sekitar 5 °C.',
   },
   {
     id: 'endapan-perak-klorida',
@@ -286,6 +342,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Mengamati pengendapan spontan perak klorida (AgCl) putih karena nilai Ksp sangat kecil.',
+    procedureSteps: [
+      'Masukkan larutan HCl encer sebagai sumber ion klorida (Cl⁻) ke dalam gelas kimia.',
+      'Teteskan larutan Perak Nitrat (AgNO₃) dari botol cokelat pelindung cahaya.',
+      'Nyalakan pengaduk magnetik sebentar untuk mengamati penyebaran kristal endapan.',
+      'Amati terbentuknya endapan putih pekat AgCl dan catat pH larutan yang tetap asam.',
+    ],
+    safetyRule: 'Larutan AgNO₃ dapat meninggalkan noda cokelat permanen jika terkena kulit atau pakaian.',
+    observationTarget: 'Segera terbentuk endapan putih seperti dadih susu AgCl karena Qsp > Ksp AgCl.',
   },
   {
     id: 'titrasi-redoks-kmno4',
@@ -298,6 +362,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Mengamati reduksi ion MnO₄⁻ (ungu) dari buret menjadi Mn²⁺ tak berwarna dalam suasana asam.',
+    procedureSteps: [
+      'Siapkan larutan besi dalam suasana asam (Fe + HCl) di dalam labu Erlenmeyer.',
+      'Pastikan titran ungu KMnO₄ berada di buret 50 mL dan nyalakan pengaduk magnetik.',
+      'Teteskan KMnO₄ dari buret (+5 mL bertahap) dan perhatikan warna ungu langsung memudar.',
+      'Hentikan titrasi saat muncul warna merah muda-ungu samar permanen pada ≥ 28 mL.',
+    ],
+    safetyRule: 'KMnO₄ adalah oksidator kuat; hindari kontak dengan bahan mudah terbakar atau kulit.',
+    observationTarget: 'Ion MnO₄⁻ tereduksi menjadi Mn²⁺ hingga titik akhir berwarna pink samar pada 28 mL.',
   },
   {
     id: 'elektrolisis-cuso4',
@@ -310,6 +382,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: false,
     objective: 'Mengamati pengendapan logam tembaga (Cu) pada katoda (-) dan gelembung gas O₂ pada anoda (+).',
+    procedureSteps: [
+      'Tuangkan larutan Tembaga(II) Sulfat (CuSO₄ 0,5 M) ke dalam sel bak kaca elektrolisis.',
+      'Pastikan kedua elektrode grafit tercelup dan terjepit kabel merah (+) anoda serta hitam (-) katoda.',
+      'Nyalakan sakelar Catu Daya DC 6V pada meja atau toolbar untuk mengalirkan arus listrik.',
+      'Amati lapisan tembaga merah kecokelatan di Katoda (-) serta gelembung gas O₂ di Anoda (+).',
+    ],
+    safetyRule: 'Pastikan polaritas kabel DC tepat dan matikan catu daya sebelum mengangkat elektrode.',
+    observationTarget: 'Katoda (-) terlapisi endapan logam Cu, anoda (+) melepas gas O₂, dan pH larutan turun (~3,1).',
   },
   {
     id: 'elektrolisis-nacl',
@@ -322,6 +402,14 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: false,
     objective: 'Membuktikan terbentuknya basa OH⁻ & gas H₂ di katoda serta gas Cl₂/I₂ di anoda.',
+    procedureSteps: [
+      'Isi sel bak elektrolisis dengan larutan elektrolit NaCl 1,0 M.',
+      'Tambahkan indikator Fenolftalein (PP) untuk mendeteksi terbentuknya ion OH⁻.',
+      'Nyalakan Catu Daya DC 6V dan perhatikan kedua elektrode karbon grafit.',
+      'Catat gelembung gas di kedua kutub serta perubahan warna larutan menjadi magenta (pH ~12,2).',
+    ],
+    safetyRule: 'Gas Cl₂ dan H₂ terbentuk di ruang reaksi; lakukan pengamatan di ruang berventilasi baik.',
+    observationTarget: 'Terbentuk gas H₂ + basa OH⁻ (indikator PP menjadi magenta) dan gas halogen di anoda.',
   },
   {
     id: 'redoks-besi-tembaga',
@@ -334,5 +422,13 @@ export const LAB_EXPERIMENT_PRESETS: LabExperimentPreset[] = [
     recommendedHeat: false,
     recommendedStir: true,
     objective: 'Membuktikan posisi Fe di kiri Cu dalam Deret Volta melalui endapan tembaga merah kecokelatan.',
+    procedureSteps: [
+      'Tuangkan larutan biru Tembaga(II) Sulfat (CuSO₄) ke dalam gelas kimia.',
+      'Tambahkan serbuk/paku Besi (Fe) ke dalam larutan biru tersebut.',
+      'Aktifkan pengaduk magnetik dan biarkan reaksi berlangsung beberapa saat.',
+      'Amati memudarnya warna biru Cu²⁺ menjadi hijau pucat Fe²⁺ disertai endapan tembaga (Cu).',
+    ],
+    safetyRule: 'Gunakan sarung tangan bila menangani serbuk logam halus dan amati kenaikan suhu ringan.',
+    observationTarget: 'Besi mereduksi ion Cu²⁺ membentuk endapan logam tembaga merah bata dan larutan hijau FeSO₄.',
   },
 ];

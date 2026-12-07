@@ -4,15 +4,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LAB_REAGENTS } from '../data/labExperiments';
 import { LabApparatusType, LabReactionResult } from '../types/chemistry';
 import {
-  addInkOutline,
-  createAnimeLabBenchTexture,
-  createAnimeLabTileWallTexture,
   createBadgeSprite,
   createBeakerGraduationsTexture,
   createDynamicLcdScreen,
+  createLabBenchTexture,
+  createLabTileWallTexture,
   createRadialGlowTexture,
   createReagentBottleLabelTexture,
-  createToonGradientMap,
   detectSoftwareGl,
   disposeObject3D,
   scheduleAfterDraw,
@@ -121,6 +119,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
   };
 
   const resetCameraRef = useRef<(() => void) | null>(null);
+  const renderNowRef = useRef<(() => void) | null>(null);
 
   // Trigger 3D pipette or burette drop animation
   const pourEventRef = useRef<{ colorHex: string; activeUntil: number } | null>(null);
@@ -153,6 +152,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
   }, [titrationMl, apparatus, beakerReagents]);
 
   useEffect(() => {
+    renderNowRef.current?.();
+  }, [apparatus, beakerReagents, burnerOn, isStirring, titrationMl, dcPowerOn, fourDEnabled]);
+
+  useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
@@ -172,8 +175,8 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const isSoftwareGl = detectSoftwareGl();
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#132238');
-    scene.fog = new THREE.Fog('#132238', 15, 36);
+    scene.background = new THREE.Color('#0f1926');
+    scene.fog = new THREE.Fog('#0f1926', 16, 38);
     scene.environment = pmremEnv;
 
     const camera = new THREE.PerspectiveCamera(
@@ -214,10 +217,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       controls.update();
     };
 
-    // Bright anime classroom 3-point cel-shading lighting
-    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.28));
+    // Real-life school chemistry laboratory studio three-point lighting
+    scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.05));
 
-    const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.35);
+    const keyLight = new THREE.DirectionalLight(0xfff9ed, 2.25);
     keyLight.position.set(4.5, 9.5, 6.5);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -231,11 +234,11 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.0);
     rimLight.position.set(-6.5, 5, -5.5);
     scene.add(rimLight);
 
-    const shelfSpot = new THREE.DirectionalLight(0xf8fafc, 0.9);
+    const shelfSpot = new THREE.DirectionalLight(0xf8fafc, 0.85);
     shelfSpot.position.set(5, 6, 4);
     scene.add(shelfSpot);
 
@@ -247,22 +250,23 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     const worldStage = new THREE.Group();
     scene.add(worldStage);
 
-    // 1. Anime Lab Room: Cel-Shaded Epoxy Benchtop + Tiled Classroom Wall + Safety Mat
+    // 1. Real-Life Chemistry Lab Room: Chemical-Resistant Epoxy Benchtop + Ceramic Tiled Wall + Lab Props
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    const toonGrad = createToonGradientMap();
-    const benchTex = createAnimeLabBenchTexture(maxAniso);
-    const wallTex = createAnimeLabTileWallTexture(maxAniso);
-    const disposedTextures: THREE.Texture[] = [toonGrad, benchTex, wallTex];
+    const benchTex = createLabBenchTexture(maxAniso);
+    const wallTex = createLabTileWallTexture(maxAniso);
+    const disposedTextures: THREE.Texture[] = [benchTex, wallTex];
 
     const roomGroup = new THREE.Group();
 
     const tableTop = new THREE.Mesh(
       new THREE.BoxGeometry(15.5, 0.34, 8.6),
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         map: benchTex,
         color: 0xffffff,
-        roughness: 0.65,
-        metalness: 0.14,
+        roughness: 0.36,
+        metalness: 0.12,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.3,
       })
     );
     tableTop.position.set(1.2, -0.17, -0.2);
@@ -272,21 +276,21 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     const frontTrim = new THREE.Mesh(
       new THREE.BoxGeometry(15.5, 0.14, 0.1),
       new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        roughness: 0.28,
-        metalness: 0.85,
+        color: 0xcbd5e1,
+        roughness: 0.24,
+        metalness: 0.88,
       })
     );
     frontTrim.position.set(1.2, -0.08, 4.12);
     roomGroup.add(frontTrim);
 
-    // Silicone safety mat beneath apparatus
+    // Silicone heat-resistant safety mat beneath apparatus
     const safetyMat = new THREE.Mesh(
       new THREE.BoxGeometry(4.6, 0.025, 3.2),
       new THREE.MeshStandardMaterial({
-        color: 0x0f172a,
-        roughness: 0.85,
-        metalness: 0.05,
+        color: 0x111827,
+        roughness: 0.88,
+        metalness: 0.04,
       })
     );
     safetyMat.position.set(-0.6, 0.012, -0.15);
@@ -298,7 +302,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       new THREE.PlaneGeometry(16.5, 7.2),
       new THREE.MeshStandardMaterial({
         map: wallTex,
-        roughness: 0.45,
+        roughness: 0.38,
         metalness: 0.08,
       })
     );
@@ -306,13 +310,70 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     backWall.receiveShadow = true;
     roomGroup.add(backWall);
 
-    // Backsplash ledge rail
+    // Brushed aluminum backsplash curb rail
     const wallTrim = new THREE.Mesh(
       new THREE.BoxGeometry(15.5, 0.14, 0.18),
-      new THREE.MeshToonMaterial({ color: 0x3b82f6, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.32, metalness: 0.72 })
     );
     wallTrim.position.set(1.2, 0.07, -3.66);
     roomGroup.add(wallTrim);
+
+    // Real-life Bench Prop 1: LDPE Distilled Water Wash Bottle (Botol Semprot Akuades)
+    const washBottle = new THREE.Group();
+    washBottle.position.set(-3.55, 0.02, -1.65);
+    const wbBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.78, 24),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xf1f5f9,
+        roughness: 0.42,
+        clearcoat: 0.25,
+        transparent: true,
+        opacity: 0.88,
+      })
+    );
+    wbBody.position.y = 0.39;
+    wbBody.castShadow = true;
+    washBottle.add(wbBody);
+    const wbCap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.13, 0.16, 18),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 })
+    );
+    wbCap.position.y = 0.85;
+    washBottle.add(wbCap);
+    const wbNozzle = new THREE.Mesh(
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.92, 0),
+          new THREE.Vector3(0.08, 1.08, 0.05),
+          new THREE.Vector3(0.32, 0.98, 0.12),
+        ]),
+        12,
+        0.02,
+        8,
+        false
+      ),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+    );
+    washBottle.add(wbNozzle);
+    roomGroup.add(washBottle);
+
+    // Real-life Bench Prop 2: Lab Safety Goggles (Kacamata Pelindung)
+    const gogglesGroup = new THREE.Group();
+    gogglesGroup.position.set(2.35, 0.08, 1.85);
+    gogglesGroup.rotation.y = -0.45;
+    const lensMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe,
+      roughness: 0.08,
+      clearcoat: 1.0,
+      transparent: true,
+      opacity: 0.52,
+    });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 });
+    const gVisor = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.16, 0.24), lensMat);
+    const gFrame = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.05, 0.26), frameMat);
+    gFrame.position.y = 0.07;
+    gogglesGroup.add(gVisor, gFrame);
+    roomGroup.add(gogglesGroup);
 
     worldStage.add(roomGroup);
 
@@ -320,28 +381,33 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     const beakerRigGroup = new THREE.Group();
     worldStage.add(beakerRigGroup);
 
-    // 2. Retort Stand, Tripod Support Ring & Digital Thermometer Probe (Anime Cel-Shaded + Ink Outlines)
+    // 2. Retort Stand, Tripod Support Ring & Digital Thermometer Probe (Real-Life Brushed Steel & Cast Iron)
     const standGroup = new THREE.Group();
-    const castIronMat = new THREE.MeshToonMaterial({
-      color: 0x475569,
-      gradientMap: toonGrad,
+    const castIronMat = new THREE.MeshStandardMaterial({
+      color: 0x262f3d,
+      roughness: 0.68,
+      metalness: 0.55,
     });
-    const steelMat = new THREE.MeshToonMaterial({
-      color: 0xf1f5f9,
-      gradientMap: toonGrad,
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.22,
+      metalness: 0.88,
+    });
+    const housingMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.42,
+      metalness: 0.32,
     });
 
     const standBase = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.12, 2.05), castIronMat);
     standBase.position.set(-1.55, 0.08, -0.35);
     standBase.castShadow = true;
     standBase.receiveShadow = true;
-    addInkOutline(standBase, 1.03, 0x090d16);
     standGroup.add(standBase);
 
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 5.1, 16), steelMat);
     rod.position.set(-1.82, 2.6, -0.82);
     rod.castShadow = true;
-    addInkOutline(rod, 1.06, 0x090d16);
     standGroup.add(rod);
 
     const clampBoss = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.24), castIronMat);
@@ -390,10 +456,9 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const probeHead = new THREE.Mesh(
       new THREE.BoxGeometry(0.7, 0.38, 0.16),
-      new THREE.MeshToonMaterial({ color: 0x1e293b, gradientMap: toonGrad })
+      housingMat
     );
     probeHead.position.set(-0.28, 4.44, 0.08);
-    addInkOutline(probeHead, 1.045, 0x090d16);
     standGroup.add(probeHead);
 
     const thermoLcd = createDynamicLcdScreen('#082f49', '#38bdf8');
@@ -414,16 +479,15 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const phBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.95, 0.48, 0.72),
-      new THREE.MeshToonMaterial({ color: 0x334155, gradientMap: toonGrad })
+      housingMat
     );
     phBody.position.y = 0.24;
     phBody.castShadow = true;
-    addInkOutline(phBody, 1.04, 0x090d16);
     phMeterGroup.add(phBody);
 
     const phBezel = new THREE.Mesh(
       new THREE.BoxGeometry(0.84, 0.36, 0.08),
-      new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.25 })
     );
     phBezel.position.set(0, 0.28, 0.36);
     phBezel.rotation.x = -0.22;
@@ -443,10 +507,9 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     // pH electrode rod dipping into right side of beaker
     const phElectrode = new THREE.Mesh(
       new THREE.CylinderGeometry(0.032, 0.025, 1.95, 10),
-      new THREE.MeshToonMaterial({ color: 0x64748b, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.28, metalness: 0.4 })
     );
     phElectrode.position.set(0.45, 3.02, -0.15);
-    addInkOutline(phElectrode, 1.12, 0x090d16);
     beakerRigGroup.add(phElectrode);
 
     const phCableCurve = new THREE.CatmullRomCurve3([
@@ -456,7 +519,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     ]);
     const phCable = new THREE.Mesh(
       new THREE.TubeGeometry(phCableCurve, 24, 0.02, 6, false),
-      new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.72 })
     );
     beakerRigGroup.add(phCable);
 
@@ -464,27 +527,25 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     const interactiveMeshes: THREE.Object3D[] = [];
 
     const burnerGroup = new THREE.Group();
-    const brassMat = new THREE.MeshToonMaterial({
-      color: 0xf59e0b,
-      gradientMap: toonGrad,
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      roughness: 0.26,
+      metalness: 0.86,
     });
     const burnerBase = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.56, 0.14, 24), castIronMat);
     burnerBase.position.y = 0.07;
-    addInkOutline(burnerBase, 1.05, 0x090d16);
     burnerBase.userData = { interactive: { kind: 'burner', anchor: new THREE.Vector3(0, 1.15, 0) } as InteractiveTarget };
     burnerGroup.add(burnerBase);
     interactiveMeshes.push(burnerBase);
 
     const burnerCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.24, 20), brassMat);
     burnerCollar.position.y = 0.26;
-    addInkOutline(burnerCollar, 1.07, 0x090d16);
     burnerCollar.userData = { interactive: { kind: 'burner', anchor: new THREE.Vector3(0, 1.15, 0) } as InteractiveTarget };
     burnerGroup.add(burnerCollar);
     interactiveMeshes.push(burnerCollar);
 
     const burnerTube = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.105, 0.88, 20), steelMat);
     burnerTube.position.y = 0.78;
-    addInkOutline(burnerTube, 1.07, 0x090d16);
     burnerTube.userData = { interactive: { kind: 'burner', anchor: new THREE.Vector3(0, 1.15, 0) } as InteractiveTarget };
     burnerGroup.add(burnerTube);
     interactiveMeshes.push(burnerTube);
@@ -492,7 +553,6 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     // Gas hose from burner to back-left bench gas valve
     const gasValve = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.35, 12), brassMat);
     gasValve.position.set(-2.6, 0.18, -2.0);
-    addInkOutline(gasValve, 1.08, 0x090d16);
     beakerRigGroup.add(gasValve);
 
     const gasHoseCurve = new THREE.CatmullRomCurve3([
@@ -502,13 +562,13 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     ]);
     const gasHose = new THREE.Mesh(
       new THREE.TubeGeometry(gasHoseCurve, 20, 0.032, 8, false),
-      new THREE.MeshToonMaterial({ color: 0xef4444, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.78 })
     );
     beakerRigGroup.add(gasHose);
 
     const outerFlame = new THREE.Mesh(
       new THREE.ConeGeometry(0.17, 0.56, 16),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
     );
     outerFlame.position.y = 1.48;
     outerFlame.visible = false;
@@ -530,11 +590,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const stirrerBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.92, 0.24, 0.62),
-      new THREE.MeshToonMaterial({ color: 0x334155, gradientMap: toonGrad })
+      housingMat
     );
     stirrerBody.position.y = 0.12;
     stirrerBody.castShadow = true;
-    addInkOutline(stirrerBody, 1.04, 0x090d16);
     stirrerBody.userData = {
       interactive: { kind: 'stirrer', anchor: new THREE.Vector3(1.45, 0.65, 1.35) } as InteractiveTarget,
     };
@@ -543,10 +602,9 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const stirDial = new THREE.Mesh(
       new THREE.CylinderGeometry(0.11, 0.12, 0.1, 20),
-      new THREE.MeshToonMaterial({ color: 0x38bdf8, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.4 })
     );
     stirDial.position.set(0.16, 0.28, 0.05);
-    addInkOutline(stirDial, 1.08, 0x090d16);
     stirDial.userData = {
       interactive: { kind: 'stirrer', anchor: new THREE.Vector3(1.45, 0.65, 1.35) } as InteractiveTarget,
     };
@@ -563,7 +621,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     stirrerUnit.add(stirLed);
     beakerRigGroup.add(stirrerUnit);
 
-    // 6. Borosilicate 250 mL Beaker Group
+    // 6. Real-Life Borosilicate 250 mL Beaker Group
     const beakerY = 1.7;
     const beakerRadius = 0.92;
     const beakerHeight = 2.15;
@@ -571,14 +629,16 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     beakerGroup.position.set(0, beakerY, 0);
 
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe2e8f0,
-      roughness: 0.07,
+      color: 0xeef6ff,
+      roughness: 0.05,
       metalness: 0.0,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.23,
       depthWrite: false,
       side: THREE.DoubleSide,
       clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      reflectivity: 1.0,
     });
 
     const beakerWall = new THREE.Mesh(
@@ -598,12 +658,11 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     beakerGroup.add(beakerBottom);
 
     const beakerRim = new THREE.Mesh(
-      new THREE.TorusGeometry(beakerRadius, 0.036, 10, 40),
-      new THREE.MeshToonMaterial({ color: 0xbae6fd, gradientMap: toonGrad })
+      new THREE.TorusGeometry(beakerRadius, 0.032, 10, 40),
+      glassMat
     );
     beakerRim.rotation.x = Math.PI / 2;
     beakerRim.position.y = beakerHeight;
-    addInkOutline(beakerRim, 1.06, 0x090d16);
     beakerRim.renderOrder = 7;
     beakerGroup.add(beakerRim);
 
@@ -638,16 +697,18 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const stirBar = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.055, 0.42, 6, 12),
-      new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 })
     );
     stirBar.rotation.z = Math.PI / 2;
     stirBar.position.y = 0.1;
-    addInkOutline(stirBar, 1.1, 0x090d16);
     beakerGroup.add(stirBar);
 
-    const liquidMat = new THREE.MeshToonMaterial({
+    const liquidMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color('#dbeafe'),
-      gradientMap: toonGrad,
+      roughness: 0.08,
+      metalness: 0.0,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.05,
       transparent: true,
       opacity: 0.0,
       depthWrite: false,
@@ -797,12 +858,13 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const titBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 1.9), castIronMat);
     titBase.position.set(-0.85, 0.06, -0.5);
-    addInkOutline(titBase, 1.03, 0x090d16);
+    titBase.castShadow = true;
+    titBase.receiveShadow = true;
     titrationRigGroup.add(titBase);
 
     const titRod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 4.15, 16), steelMat);
     titRod.position.set(-1.15, 2.1, -0.85);
-    addInkOutline(titRod, 1.06, 0x090d16);
+    titRod.castShadow = true;
     titrationRigGroup.add(titRod);
 
     // Double Burette Clamp holding the 50 mL Burette at x = 0, z = 0
@@ -843,9 +905,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     buretteGradMesh.renderOrder = 8;
     titrationRigGroup.add(buretteGradMesh);
 
-    const buretteLiquidMat = new THREE.MeshToonMaterial({
+    const buretteLiquidMat = new THREE.MeshPhysicalMaterial({
       color: 0xe0f2fe,
-      gradientMap: toonGrad,
+      roughness: 0.08,
+      clearcoat: 0.9,
       transparent: true,
       opacity: 0.65,
       depthWrite: false,
@@ -865,10 +928,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     buretteTip.position.set(0, 2.16, 0);
     titrationRigGroup.add(buretteTip);
 
-    // Interactive Burette Stopcock (Kran Buret)
+    // Interactive Burette PTFE Stopcock (Kran Buret)
     const stopcockHousing = new THREE.Mesh(
       new THREE.CylinderGeometry(0.065, 0.065, 0.24, 14),
-      new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
     );
     stopcockHousing.rotation.z = Math.PI / 2;
     stopcockHousing.position.set(0, 2.42, 0);
@@ -876,10 +939,9 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const stopcockHandle = new THREE.Mesh(
       new THREE.BoxGeometry(0.28, 0.06, 0.09),
-      new THREE.MeshToonMaterial({ color: 0x0284c7, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
     );
     stopcockHandle.position.set(0.16, 2.42, 0);
-    addInkOutline(stopcockHandle, 1.08, 0x090d16);
     stopcockHandle.userData = {
       interactive: { kind: 'stopcock', anchor: new THREE.Vector3(0.35, 2.55, 0) } as InteractiveTarget,
     };
@@ -899,10 +961,11 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     // White Porcelain Magnetic Stir Plate underneath Erlenmeyer (for endpoint visibility)
     const stirPlateTit = new THREE.Mesh(
       new THREE.BoxGeometry(1.75, 0.22, 1.55),
-      new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap: toonGrad })
+      new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.16, clearcoat: 0.8 })
     );
     stirPlateTit.position.set(0, 0.14, 0);
-    addInkOutline(stirPlateTit, 1.03, 0x090d16);
+    stirPlateTit.castShadow = true;
+    stirPlateTit.receiveShadow = true;
     titrationRigGroup.add(stirPlateTit);
 
     // Authentic Conical 250 mL Erlenmeyer Flask via LatheGeometry
@@ -930,9 +993,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       new THREE.Vector2(0.45, 0.72),
       new THREE.Vector2(0.001, 0.72),
     ];
-    const erlenmeyerLiquidMat = new THREE.MeshToonMaterial({
+    const erlenmeyerLiquidMat = new THREE.MeshPhysicalMaterial({
       color: 0xec4899,
-      gradientMap: toonGrad,
+      roughness: 0.08,
+      clearcoat: 0.9,
       transparent: true,
       opacity: 0.65,
       depthWrite: false,
@@ -947,11 +1011,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const erlenmeyerStirBar = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.048, 0.36, 6, 10),
-      new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 })
     );
     erlenmeyerStirBar.rotation.z = Math.PI / 2;
     erlenmeyerStirBar.position.set(0, 0.35, 0);
-    addInkOutline(erlenmeyerStirBar, 1.1, 0x090d16);
     titrationRigGroup.add(erlenmeyerStirBar);
 
     // Burette Volume LCD Readout on Stand
@@ -959,10 +1022,9 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     disposedTextures.push(buretteLcd.texture);
     const buretteLcdHead = new THREE.Mesh(
       new THREE.BoxGeometry(0.84, 0.42, 0.14),
-      new THREE.MeshToonMaterial({ color: 0x1e293b, gradientMap: toonGrad })
+      housingMat
     );
     buretteLcdHead.position.set(-1.15, 2.25, -0.35);
-    addInkOutline(buretteLcdHead, 1.04, 0x090d16);
     titrationRigGroup.add(buretteLcdHead);
 
     const buretteLcdScreen = new THREE.Mesh(
@@ -985,10 +1047,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const dcBody = new THREE.Mesh(
       new THREE.BoxGeometry(1.35, 0.95, 0.95),
-      new THREE.MeshToonMaterial({ color: 0x334155, gradientMap: toonGrad })
+      housingMat
     );
     dcBody.position.y = 0.48;
-    addInkOutline(dcBody, 1.03, 0x090d16);
+    dcBody.castShadow = true;
     dcUnit.add(dcBody);
 
     const dcLcd = createDynamicLcdScreen('#052e16', '#4ade80');
@@ -1003,11 +1065,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     // Interactive DC Power Knob / Switch
     const dcSwitch = new THREE.Mesh(
       new THREE.CylinderGeometry(0.11, 0.12, 0.14, 18),
-      new THREE.MeshToonMaterial({ color: 0xf59e0b, gradientMap: toonGrad })
+      brassMat
     );
     dcSwitch.rotation.x = Math.PI / 2;
     dcSwitch.position.set(0, 0.25, 0.49);
-    addInkOutline(dcSwitch, 1.08, 0x090d16);
     dcSwitch.userData = {
       interactive: { kind: 'dcpower', anchor: new THREE.Vector3(-2.15, 0.85, 0.75) } as InteractiveTarget,
     };
@@ -1017,7 +1078,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     // Red (+) & Black (-) Binding Posts
     const posPost = new THREE.Mesh(
       new THREE.CylinderGeometry(0.06, 0.06, 0.12, 12),
-      new THREE.MeshToonMaterial({ color: 0xef4444, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 })
     );
     posPost.rotation.x = Math.PI / 2;
     posPost.position.set(-0.38, 0.25, 0.49);
@@ -1025,7 +1086,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const negPost = new THREE.Mesh(
       new THREE.CylinderGeometry(0.06, 0.06, 0.12, 12),
-      new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45 })
     );
     negPost.rotation.x = Math.PI / 2;
     negPost.position.set(0.38, 0.25, 0.49);
@@ -1042,17 +1103,17 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     electrolysisRigGroup.add(elecTankWall);
 
     const elecTankRim = new THREE.Mesh(
-      new THREE.TorusGeometry(1.08, 0.038, 10, 40),
-      new THREE.MeshToonMaterial({ color: 0xbae6fd, gradientMap: toonGrad })
+      new THREE.TorusGeometry(1.08, 0.036, 10, 40),
+      glassMat
     );
     elecTankRim.rotation.x = Math.PI / 2;
     elecTankRim.position.set(0, 1.98, 0);
-    addInkOutline(elecTankRim, 1.05, 0x090d16);
     electrolysisRigGroup.add(elecTankRim);
 
-    const elecLiquidMat = new THREE.MeshToonMaterial({
+    const elecLiquidMat = new THREE.MeshPhysicalMaterial({
       color: 0x0284c7,
-      gradientMap: toonGrad,
+      roughness: 0.08,
+      clearcoat: 0.9,
       transparent: true,
       opacity: 0.65,
       depthWrite: false,
@@ -1071,32 +1132,29 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       castIronMat
     );
     elecBridge.position.set(0, 2.04, 0);
-    addInkOutline(elecBridge, 1.03, 0x090d16);
     electrolysisRigGroup.add(elecBridge);
 
     // Anode (+) Carbon Graphite Rod (Left, x = -0.55) & Cathode (-) Graphite Rod (Right, x = +0.55)
-    const carbonMat = new THREE.MeshToonMaterial({ color: 0x1e293b, gradientMap: toonGrad });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.62, metalness: 0.25 });
     const anodeRod = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 2.15, 16), carbonMat);
     anodeRod.position.set(-0.55, 1.48, 0);
-    addInkOutline(anodeRod, 1.08, 0x090d16);
     electrolysisRigGroup.add(anodeRod);
 
     const cathodeRod = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 2.15, 16), carbonMat);
     cathodeRod.position.set(0.55, 1.48, 0);
-    addInkOutline(cathodeRod, 1.08, 0x090d16);
     electrolysisRigGroup.add(cathodeRod);
 
     // Red (+) & Black (-) Alligator Clips on Electrode Tops
     const posClip = new THREE.Mesh(
       new THREE.BoxGeometry(0.18, 0.2, 0.18),
-      new THREE.MeshToonMaterial({ color: 0xef4444, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4, metalness: 0.25 })
     );
     posClip.position.set(-0.55, 2.6, 0);
     electrolysisRigGroup.add(posClip);
 
     const negClip = new THREE.Mesh(
       new THREE.BoxGeometry(0.18, 0.2, 0.18),
-      new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap: toonGrad })
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.25 })
     );
     negClip.position.set(0.55, 2.6, 0);
     electrolysisRigGroup.add(negClip);
@@ -1107,37 +1165,39 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       new THREE.MeshStandardMaterial({
         color: 0xd97706,
         emissive: 0x92400e,
-        emissiveIntensity: 0.22,
-        roughness: 0.25,
-        metalness: 0.78,
+        emissiveIntensity: 0.18,
+        roughness: 0.22,
+        metalness: 0.85,
       })
     );
     cuPlatingSleeve.position.set(0.55, 0.92, 0);
     cuPlatingSleeve.visible = false;
     electrolysisRigGroup.add(cuPlatingSleeve);
 
-    // Curved Red (+) & Black (-) Wires connecting Power Supply to Electrodes
+    // Curved Red (+) & Black (-) Wires connecting Power Supply binding posts to Electrodes without crossing the LCD
     const redWireCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-2.6, 0.3, 0.8),
-      new THREE.Vector3(-2.1, 2.4, 0.55),
+      new THREE.Vector3(-2.58, 0.28, 0.82),
+      new THREE.Vector3(-2.95, 0.55, 0.45),
+      new THREE.Vector3(-1.95, 2.35, 0.15),
       new THREE.Vector3(-0.55, 2.65, 0),
     ]);
     electrolysisRigGroup.add(
       new THREE.Mesh(
-        new THREE.TubeGeometry(redWireCurve, 24, 0.028, 8, false),
-        new THREE.MeshToonMaterial({ color: 0xef4444, gradientMap: toonGrad })
+        new THREE.TubeGeometry(redWireCurve, 28, 0.028, 8, false),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 })
       )
     );
 
     const blackWireCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.88, 0.3, 0.65),
-      new THREE.Vector3(-0.8, 3.05, 0.45),
+      new THREE.Vector3(-1.85, 0.28, 0.61),
+      new THREE.Vector3(-1.42, 0.22, 0.55),
+      new THREE.Vector3(-0.65, 1.95, 0.35),
       new THREE.Vector3(0.55, 2.65, 0),
     ]);
     electrolysisRigGroup.add(
       new THREE.Mesh(
-        new THREE.TubeGeometry(blackWireCurve, 24, 0.028, 8, false),
-        new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap: toonGrad })
+        new THREE.TubeGeometry(blackWireCurve, 28, 0.028, 8, false),
+        new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.72 })
       )
     );
 
@@ -1172,10 +1232,10 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const calOuter = new THREE.Mesh(
       new THREE.CylinderGeometry(1.12, 1.04, 2.05, 32, 1, true, 0.35, Math.PI * 1.65),
-      new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap: toonGrad, side: THREE.DoubleSide })
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.08, side: THREE.DoubleSide })
     );
     calOuter.position.set(0, 1.04, 0);
-    addInkOutline(calOuter, 1.03, 0x090d16);
+    calOuter.castShadow = true;
     calorimeterRigGroup.add(calOuter);
 
     const calInnerGlass = new THREE.Mesh(
@@ -1188,15 +1248,15 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const calLid = new THREE.Mesh(
       new THREE.CylinderGeometry(1.16, 1.16, 0.14, 32),
-      new THREE.MeshToonMaterial({ color: 0x334155, gradientMap: toonGrad })
+      housingMat
     );
     calLid.position.set(0, 2.08, 0);
-    addInkOutline(calLid, 1.03, 0x090d16);
     calorimeterRigGroup.add(calLid);
 
-    const calLiquidMat = new THREE.MeshToonMaterial({
+    const calLiquidMat = new THREE.MeshPhysicalMaterial({
       color: 0xeab308,
-      gradientMap: toonGrad,
+      roughness: 0.08,
+      clearcoat: 0.9,
       transparent: true,
       opacity: 0.65,
       depthWrite: false,
@@ -1225,10 +1285,9 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     const calThermoHead = new THREE.Mesh(
       new THREE.BoxGeometry(0.85, 0.42, 0.16),
-      new THREE.MeshToonMaterial({ color: 0x1e293b, gradientMap: toonGrad })
+      housingMat
     );
     calThermoHead.position.set(-0.26, 3.12, -0.08);
-    addInkOutline(calThermoHead, 1.04, 0x090d16);
     calorimeterRigGroup.add(calThermoHead);
 
     const calScreen = new THREE.Mesh(
@@ -1269,33 +1328,31 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     reactionRipple.visible = false;
     worldStage.add(reactionRipple);
 
-    // 7. Two-Tier Anime 3D Reagent Shelf & 16 Interactive Reagent Bottles/Jars
+    // 7. Real-Life Two-Tier Epoxy & Steel Reagent Shelf + Authentic Borosilicate/Amber Reagent Bottles
     const rackGroup = new THREE.Group();
     rackGroup.position.set(3.55, 0, -0.85);
     rackGroup.rotation.y = -0.34;
 
-    const shelfWoodMat = new THREE.MeshToonMaterial({
-      color: 0x64748b,
-      gradientMap: toonGrad,
+    const shelfWoodMat = new THREE.MeshStandardMaterial({
+      color: 0x475569,
+      roughness: 0.45,
+      metalness: 0.18,
     });
     const lowerShelf = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.12, 0.92), shelfWoodMat);
     lowerShelf.position.set(0, 0.06, 0.48);
     lowerShelf.receiveShadow = true;
-    addInkOutline(lowerShelf, 1.02, 0x090d16);
     rackGroup.add(lowerShelf);
 
     const upperShelf = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.12, 0.92), shelfWoodMat);
     upperShelf.position.set(0, 0.64, -0.46);
     upperShelf.castShadow = true;
     upperShelf.receiveShadow = true;
-    addInkOutline(upperShelf, 1.02, 0x090d16);
     rackGroup.add(upperShelf);
 
     // Side risers supporting upper shelf
     [-1.92, 1.92].forEach((sx) => {
       const riser = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.85), castIronMat);
       riser.position.set(sx, 0.34, -0.46);
-      addInkOutline(riser, 1.04, 0x090d16);
       rackGroup.add(riser);
     });
 
@@ -1329,6 +1386,13 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       bGroup.position.set(localX, baseY, localZ);
 
       const isSolid = reagent.state === 'Padatan';
+      const isAmberGlass =
+        isSolid ||
+        reagent.id === 'agno3' ||
+        reagent.id === 'kmno4' ||
+        reagent.id === 'ki' ||
+        reagent.id === 'phenolphthalein';
+
       const accentColor =
         reagent.id === 'hcl' || reagent.id === 'ch3cooh'
           ? '#ef4444'
@@ -1343,11 +1407,13 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
                   : '#64748b';
 
       const glassBottleMat = new THREE.MeshPhysicalMaterial({
-        color: isSolid ? 0xd97706 : 0xe2e8f0,
-        roughness: 0.14,
-        metalness: 0.05,
+        color: isAmberGlass ? 0x78350f : 0xeef6ff,
+        roughness: 0.08,
+        metalness: 0.02,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
         transparent: true,
-        opacity: isSolid ? 0.85 : 0.42,
+        opacity: isAmberGlass ? 0.78 : 0.38,
       });
 
       const bodyMesh = new THREE.Mesh(isSolid ? jarGeo : bottleGeo, glassBottleMat);
@@ -1371,12 +1437,13 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       bGroup.add(bodyMesh);
       interactiveMeshes.push(bodyMesh);
 
-      // Liquid/solid core visible inside bottle (anime cel-shaded)
+      // Liquid/solid core visible inside real-life bottle
       const fillMesh = new THREE.Mesh(
         new THREE.CylinderGeometry(0.125, 0.125, isSolid ? 0.22 : 0.3, 14),
-        new THREE.MeshToonMaterial({
+        new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(reagent.colorHex),
-          gradientMap: toonGrad,
+          roughness: isSolid ? 0.72 : 0.12,
+          clearcoat: isSolid ? 0.1 : 0.8,
         })
       );
       fillMesh.position.y = isSolid ? 0.13 : 0.17;
@@ -1390,10 +1457,9 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
       const cap = new THREE.Mesh(
         isSolid ? jarCapGeo : capGeo,
-        new THREE.MeshToonMaterial({ color: new THREE.Color(accentColor), gradientMap: toonGrad })
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(accentColor), roughness: 0.45, metalness: 0.08 })
       );
       cap.position.y = isSolid ? 0.4 : 0.6;
-      addInkOutline(cap, 1.08, 0x090d16);
       cap.userData = { interactive: targetInfo };
       bGroup.add(cap);
       interactiveMeshes.push(cap);
@@ -1587,11 +1653,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
     let lastSelectedKey = '';
     let disposed = false;
 
-    const tick = () => {
-      if (disposed) return;
-      const now = performance.now();
-      const dt = Math.min(0.08, (now - lastTime) / 1000);
-      lastTime = now;
+    const drawFrame = (dt: number, now: number) => {
       simTime += dt;
 
       const {
@@ -1940,6 +2002,20 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
       controls.update();
       renderer.render(scene, camera);
+    };
+
+    renderNowRef.current = () => {
+      if (!disposed) {
+        drawFrame(0.016, performance.now());
+      }
+    };
+
+    const tick = () => {
+      if (disposed) return;
+      const now = performance.now();
+      const dt = Math.min(0.08, (now - lastTime) / 1000);
+      lastTime = now;
+      drawFrame(dt, now);
 
       if (isSoftwareGl) {
         scheduleAfterDraw(renderer, tick, (id) => {
@@ -1950,14 +2026,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
       }
     };
 
-    if (isSoftwareGl) {
-      renderer.render(scene, camera);
-      scheduleAfterDraw(renderer, tick, (id) => {
-        timerId = id;
-      });
-    } else {
-      rafId = requestAnimationFrame(tick);
-    }
+    tick();
 
     const onResize = () => {
       if (!container || disposed) return;
@@ -1972,6 +2041,7 @@ export const VirtualLab3D: React.FC<VirtualLab3DProps> = ({
 
     return () => {
       disposed = true;
+      renderNowRef.current = null;
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
       resizeObserver.disconnect();

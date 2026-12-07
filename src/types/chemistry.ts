@@ -140,6 +140,9 @@ export interface LabExperimentPreset {
   recommendedHeat: boolean;
   recommendedStir: boolean;
   objective: string;
+  procedureSteps: string[];
+  safetyRule: string;
+  observationTarget: string;
 }
 
 export interface LabReactionResult {

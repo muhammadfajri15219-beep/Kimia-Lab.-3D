@@ -303,10 +303,10 @@ export function createDynamicLcdScreen(
     ctx.fillText(secondary, 16, 14);
 
     ctx.fillStyle = highlightColor || textColor;
-    ctx.font = 'bold 52px monospace';
+    ctx.font = 'bold 44px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(primary, w / 2, 78, w - 24);
+    ctx.fillText(primary, w / 2, 78, w - 28);
 
     texture.needsUpdate = true;
   };
